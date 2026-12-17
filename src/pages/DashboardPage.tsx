@@ -1,0 +1,139 @@
+import { ArrowUpRight, Check, Megaphone, ShoppingBag, Wallet } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MetricGroup } from '@/components/dashboard/MetricGroup'
+import { Card } from '@/components/ui/Card'
+import { cn } from '@/components/ui/cn'
+import { useAuth } from '@/contexts/AuthContext'
+import { useCompany } from '@/contexts/CompanyContext'
+import { ROLE_LABELS } from '@/lib/labels'
+import { supabase } from '@/lib/supabase'
+import type { AppRole, Company } from '@/types/domain'
+
+const PENDING = 'sem dados ainda'
+
+export function DashboardPage() {
+  const { profile } = useAuth()
+  const { current, can } = useCompany()
+  const [company, setCompany] = useState<Company | null>(null)
+  const [roleCounts, setRoleCounts] = useState<Partial<Record<AppRole, number>> | null>(null)
+
+  useEffect(() => {
+    if (!current) return
+    let active = true
+    supabase.from('companies').select('*').eq('id', current.id).maybeSingle()
+      .then(({ data }) => { if (active) setCompany(data as Company | null) })
+    if (can('members.view')) {
+      supabase.from('company_members').select('role').eq('company_id', current.id).eq('status', 'active')
+        .then(({ data }) => {
+          if (!active) return
+          const counts: Partial<Record<AppRole, number>> = {}
+          for (const row of (data ?? []) as { role: AppRole }[]) counts[row.role] = (counts[row.role] ?? 0) + 1
+          setRoleCounts(counts)
+        })
+    }
+    return () => { active = false }
+  }, [current, can])
+
+  if (!current) return null
+  const firstName = profile?.full_name?.split(' ')[0]
+  const todayRaw = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const today = todayRaw.charAt(0).toUpperCase() + todayRaw.slice(1)
+  const memberTotal = roleCounts ? Object.values(roleCounts).reduce((a, b) => a + (b ?? 0), 0) : null
+
+  const steps = [
+    { done: Boolean(company?.document), label: 'Completar os dados da empresa', to: '/configuracoes/empresa', show: can('company.update') },
+    { done: (memberTotal ?? 0) > 1, label: 'Convidar a equipe', to: '/configuracoes/equipe', show: can('members.manage') },
+    { done: Boolean(profile?.avatar_path), label: 'Adicionar sua foto de perfil', to: '/configuracoes/perfil', show: true },
+  ].filter((s) => s.show)
+  const pending = steps.filter((s) => !s.done)
+
+  return (
+    <div className="stagger space-y-10">
+      <div>
+        <p className="text-[13px] text-fg-subtle">{today}</p>
+        <h1 className="mt-1 text-[32px] font-light leading-tight tracking-[-0.02em] sm:text-[40px]">
+          {firstName ? <>Olá, {firstName}</> : 'Visão geral'}
+        </h1>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <Card className="p-6">
+          <p className="text-[13px] text-fg-muted">RICH Insights</p>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-fg">
+            Quando houver lançamentos e clientes cadastrados, você verá aqui um resumo do mês feito a partir dos dados reais da {current.name}.
+          </p>
+          <p className="mt-4 text-[13px] text-fg-subtle">Financeiro e CRM chegam na próxima etapa.</p>
+        </Card>
+
+        {pending.length > 0 ? (
+          <Card className="p-6">
+            <div className="flex items-baseline justify-between">
+              <p className="text-[13px] text-fg-muted">Para começar</p>
+              <p className="text-[12px] tabular-nums text-fg-subtle">{steps.length - pending.length}/{steps.length}</p>
+            </div>
+            <div className="mt-3 h-px w-full overflow-hidden rounded-full bg-line">
+              <div className="h-full bg-brand-400 transition-[width] duration-700 ease-[var(--ease-out-soft)]"
+                style={{ width: `${((steps.length - pending.length) / steps.length) * 100}%` }} />
+            </div>
+            <ul className="mt-4 space-y-1">
+              {steps.map((s) => (
+                <li key={s.label}>
+                  <Link to={s.to} className={cn('group flex items-center gap-3 rounded-xl py-2 text-[13px] transition-colors',
+                    s.done ? 'pointer-events-none text-fg-subtle' : 'text-fg hover:text-brand-300')}>
+                    <span className={cn('grid size-4 place-items-center rounded-full border',
+                      s.done ? 'border-transparent bg-positive/15 text-positive' : 'border-line-strong')}>
+                      {s.done && <Check className="size-2.5" strokeWidth={3} />}
+                    </span>
+                    <span className="flex-1">{s.label}</span>
+                    {!s.done && <ArrowUpRight className="size-3.5 text-fg-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-300" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : roleCounts ? (
+          <Card className="p-6">
+            <p className="text-[13px] text-fg-muted">Equipe</p>
+            <p className="mt-3 text-[40px] font-light leading-none tracking-[-0.02em] tabular-nums">{memberTotal}</p>
+            <p className="mt-2 text-[13px] text-fg-subtle">
+              {(Object.keys(ROLE_LABELS) as AppRole[]).filter((r) => roleCounts[r]).map((r) => `${roleCounts[r]} ${ROLE_LABELS[r].toLowerCase()}`).join(' · ')}
+            </p>
+          </Card>
+        ) : <span />}
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-[13px] text-fg-muted">Indicadores</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {can('finance.view') && (
+            <MetricGroup title="Financeiro" icon={Wallet} pendingNote={PENDING} metrics={[
+              { label: 'Faturamento do mês', value: null },
+              { label: 'Despesas do mês', value: null },
+              { label: 'Lucro estimado', value: null },
+              { label: 'Saldo', value: null },
+              { label: 'A pagar', value: null },
+              { label: 'A receber', value: null },
+            ]} />
+          )}
+          {can('crm.view') && (
+            <MetricGroup title="Comercial" icon={ShoppingBag} pendingNote={PENDING} metrics={[
+              { label: 'Clientes', value: null },
+              { label: 'Novos clientes', value: null },
+              { label: 'Leads', value: null },
+              { label: 'Vendas', value: null },
+              { label: 'Conversão', value: null },
+            ]} />
+          )}
+          {(can('whatsapp.view') || can('marketing.view')) && (
+            <MetricGroup title="Atendimento e marketing" icon={Megaphone} pendingNote={PENDING} metrics={[
+              { label: 'Atendimentos pela IA', value: null },
+              { label: 'Alcance', value: null },
+              { label: 'Engajamento', value: null },
+            ]} />
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
