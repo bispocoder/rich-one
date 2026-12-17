@@ -44,7 +44,8 @@ export function RequireCompany() {
 
 /** Exige uma permissão na empresa atual. */
 export function RequirePermission({ permission, children }: { permission: Permission; children: ReactNode }) {
-  const { can } = useCompany()
+  const { can, permissionsReady } = useCompany()
+  if (!permissionsReady) return <FullScreenLoader />
   if (!can(permission)) return <Navigate to="/" replace />
   return <>{children}</>
 }

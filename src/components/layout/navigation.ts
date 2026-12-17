@@ -30,9 +30,9 @@ export const NAVIGATION: NavSection[] = [
   {
     title: 'Gestão',
     items: [
-      { label: 'Financeiro', icon: Wallet, permission: 'finance.view', phase: 2 },
-      { label: 'Clientes (CRM)', icon: Users, permission: 'crm.view', phase: 2 },
-      { label: 'Tarefas', icon: CheckSquare, permission: 'tasks.view', phase: 2 },
+      { label: 'Financeiro', icon: Wallet, to: '/financeiro', permission: 'finance.view' },
+      { label: 'Clientes (CRM)', icon: Users, to: '/clientes', permission: 'crm.view' },
+      { label: 'Tarefas', icon: CheckSquare, to: '/tarefas', permission: 'tasks.view' },
     ],
   },
   {
@@ -50,7 +50,7 @@ export const NAVIGATION: NavSection[] = [
     title: 'Inteligência',
     items: [
       { label: 'Automações', icon: Workflow, permission: 'automations.manage', phase: 5 },
-      { label: 'Relatórios', icon: BarChart3, permission: 'reports.view', phase: 2 },
+      { label: 'Relatórios', icon: BarChart3, to: '/relatorios', permission: 'reports.view' },
     ],
   },
   {

@@ -10,4 +10,4 @@ trap '"$PGBIN/pg_ctl" -D "$DATA" stop >/dev/null; rm -rf "$DATA"' EXIT
 PSQL="psql -h /tmp -p $PORT -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 $PSQL -f tests/00_local_auth_stub.sql
 for f in migrations/*.sql; do echo "-> $f"; $PSQL -f "$f"; done
-$PSQL -o /dev/null -f tests/10_rls_tests.sql 2>&1 | sed -E "s/^psql:[^ ]+ (NOTICE|ERROR): +//"
+$PSQL -o /dev/null -f tests/10_rls_tests.sql -f tests/20_gestao_tests.sql 2>&1 | sed -E "s/^psql:[^ ]+ (NOTICE|ERROR): +//"

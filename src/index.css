@@ -118,3 +118,14 @@ html[data-season="natal"] {
 @media (prefers-reduced-motion: reduce) {
   .snowfall { display: none; }
 }
+
+/* Impressão / PDF dos relatórios: só o conteúdo, fundo claro */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  aside, header, .snowflake, [data-season-banner] { display: none !important; }
+  .lg\:pl-60 { padding-left: 0 !important; }
+  main { max-width: none !important; padding: 0 !important; animation: none !important; }
+  .rounded-card, [class*="bg-surface"] { background: #fff !important; border-color: #ddd !important; }
+  * { color: #111 !important; box-shadow: none !important; }
+}

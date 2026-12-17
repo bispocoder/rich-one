@@ -41,6 +41,9 @@ export const AUDIT_LABELS: Record<string, string> = {
   'member.updated': 'Acesso de membro alterado',
   'member.removed': 'Membro removido',
   'member.left': 'Membro saiu da empresa',
+  'finance_entries.deleted': 'Lançamento financeiro excluído',
+  'contacts.deleted': 'Cliente excluído',
+  'deals.deleted': 'Oportunidade excluída',
 }
 
 export function formatBRL(cents: number): string {

@@ -20,6 +20,11 @@ import { SettingsLayout } from '@/pages/settings/SettingsLayout'
 import { TeamPage } from '@/pages/settings/TeamPage'
 import { GuestOnly, RequireAuth, RequireCompany, RequirePermission, RequirePlatformAdmin } from '@/routes/guards'
 import { AdminPage } from '@/pages/admin/AdminPage'
+import { ContactPage } from '@/pages/crm/ContactPage'
+import { CrmPage } from '@/pages/crm/CrmPage'
+import { FinancePage } from '@/pages/finance/FinancePage'
+import { ReportsPage } from '@/pages/reports/ReportsPage'
+import { TasksPage } from '@/pages/tasks/TasksPage'
 
 export default function App() {
   if (!isSupabaseConfigured) return <ConfigMissingPage />
@@ -45,6 +50,11 @@ export default function App() {
             <Route element={<RequireCompany />}>
               <Route element={<AppLayout />}>
                 <Route index element={<DashboardPage />} />
+                <Route path="financeiro" element={<RequirePermission permission="finance.view"><FinancePage /></RequirePermission>} />
+                <Route path="clientes" element={<RequirePermission permission="crm.view"><CrmPage /></RequirePermission>} />
+                <Route path="clientes/:id" element={<RequirePermission permission="crm.view"><ContactPage /></RequirePermission>} />
+                <Route path="tarefas" element={<RequirePermission permission="tasks.view"><TasksPage /></RequirePermission>} />
+                <Route path="relatorios" element={<RequirePermission permission="reports.view"><ReportsPage /></RequirePermission>} />
                 <Route path="configuracoes" element={<SettingsLayout />}>
                   <Route index element={<Navigate to="perfil" replace />} />
                   <Route path="empresa" element={<CompanySettingsPage />} />

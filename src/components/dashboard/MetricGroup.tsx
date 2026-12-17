@@ -28,7 +28,7 @@ export function MetricGroup({ title, icon: Icon, metrics, pendingNote }: {
         {metrics.map((m) => (
           <div key={m.label}>
             <dt className="text-[12px] text-fg-subtle">{m.label}</dt>
-            <dd className="mt-1.5 text-[26px] font-light tabular-nums leading-none tracking-[-0.02em] text-fg">
+            <dd className="mt-1.5 truncate text-[20px] font-light tabular-nums leading-none tracking-[-0.02em] text-fg xl:text-[24px]">
               {m.value ?? <span className="text-fg-subtle/60">—</span>}
             </dd>
           </div>
