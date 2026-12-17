@@ -2,6 +2,8 @@ import { Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
+import { SeasonBanner } from '@/components/ui/SeasonBanner'
+import { Snowfall } from '@/components/ui/Snowfall'
 import { useCompany } from '@/contexts/CompanyContext'
 import { CompanySwitcher } from './CompanySwitcher'
 import { NotificationsMenu } from './NotificationsMenu'
@@ -17,6 +19,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh">
+      <Snowfall count={22} />
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="lg:pl-60">
         <div className="min-h-dvh lg:py-2 lg:pr-2">
@@ -32,6 +35,7 @@ export function AppLayout() {
                 <UserMenu />
               </div>
             </header>
+            <SeasonBanner className="px-4" />
             <main key={section} className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 animate-page-in sm:px-8 lg:pt-10">
               {current?.status === 'suspended' && (
                 <Alert tone="error" className="mb-6">

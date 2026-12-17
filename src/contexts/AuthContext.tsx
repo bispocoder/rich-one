@@ -8,6 +8,8 @@ interface AuthState {
   user: User | null
   profile: Profile | null
   loading: boolean
+  /** Usuário faz parte da equipe RICH Technologies (painel administrativo) */
+  isPlatformAdmin: boolean
   refreshProfile: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -18,9 +20,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
 
   const loadProfile = useCallback(async (userId: string | undefined) => {
-    if (!userId) { setProfile(null); return }
+    if (!userId) { setProfile(null); setIsPlatformAdmin(false); return }
+    const { data: admin } = await supabase.from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle()
+    setIsPlatformAdmin(Boolean(admin))
     const { data } = await supabase
       .from('profiles')
       .select('id, full_name, avatar_path, phone, last_company_id')
@@ -50,9 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     profile,
     loading,
+    isPlatformAdmin,
     refreshProfile: () => loadProfile(session?.user.id),
     signOut: async () => { await supabase.auth.signOut() },
-  }), [session, profile, loading, loadProfile])
+  }), [session, profile, loading, isPlatformAdmin, loadProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

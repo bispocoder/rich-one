@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/ui/Logo'
+import { SeasonBanner } from '@/components/ui/SeasonBanner'
+import { Snowfall } from '@/components/ui/Snowfall'
 
 export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <Snowfall />
+      <SeasonBanner className="border-b border-line" />
       <header className="flex h-16 items-center px-6 sm:px-10 animate-fade">
         <Logo />
       </header>

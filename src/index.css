@@ -88,3 +88,33 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* ==========================================================================
+   Tema de Natal (html[data-season="natal"]) — vermelho e dourado discretos,
+   verde já é a cor de indicadores positivos.
+   ========================================================================== */
+html[data-season="natal"] {
+  --color-brand-300: #fca5a5;
+  --color-brand-400: #f87171;
+  --color-brand-500: #dc2626;
+  --color-brand-600: #b91c1c;
+  --color-gold: #e8c26b;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: white;
+  filter: blur(0.4px);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -10px, 0); }
+  to   { transform: translate3d(var(--drift, 0px), 105vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}

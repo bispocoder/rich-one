@@ -18,7 +18,8 @@ import { PlanPage } from '@/pages/settings/PlanPage'
 import { ProfilePage } from '@/pages/settings/ProfilePage'
 import { SettingsLayout } from '@/pages/settings/SettingsLayout'
 import { TeamPage } from '@/pages/settings/TeamPage'
-import { GuestOnly, RequireAuth, RequireCompany, RequirePermission } from '@/routes/guards'
+import { GuestOnly, RequireAuth, RequireCompany, RequirePermission, RequirePlatformAdmin } from '@/routes/guards'
+import { AdminPage } from '@/pages/admin/AdminPage'
 
 export default function App() {
   if (!isSupabaseConfigured) return <ConfigMissingPage />
@@ -37,6 +38,9 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/convite/:token" element={<AcceptInvitePage />} />
             <Route path="/empresa/nova" element={<CreateCompanyPage />} />
+            <Route element={<RequirePlatformAdmin />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
 
             <Route element={<RequireCompany />}>
               <Route element={<AppLayout />}>

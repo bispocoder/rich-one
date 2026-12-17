@@ -7,6 +7,7 @@ import { cn } from '@/components/ui/cn'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCompany } from '@/contexts/CompanyContext'
 import { ROLE_LABELS } from '@/lib/labels'
+import { SEASON } from '@/lib/season'
 import { supabase } from '@/lib/supabase'
 import type { AppRole, Company } from '@/types/domain'
 
@@ -51,7 +52,7 @@ export function DashboardPage() {
   return (
     <div className="stagger space-y-10">
       <div>
-        <p className="text-[13px] text-fg-subtle">{today}</p>
+        <p className="text-[13px] text-fg-subtle">{today}{SEASON === 'natal' && ' · Boas festas'}</p>
         <h1 className="mt-1 text-[32px] font-light leading-tight tracking-[-0.02em] sm:text-[40px]">
           {firstName ? <>Olá, {firstName}</> : 'Visão geral'}
         </h1>

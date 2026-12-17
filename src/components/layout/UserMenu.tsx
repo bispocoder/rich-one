@@ -1,11 +1,11 @@
-import { LogOut, UserRound } from 'lucide-react'
+import { LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { useAuth } from '@/contexts/AuthContext'
 import { useDismiss } from '@/hooks/useDismiss'
 
 export function UserMenu() {
-  const { user, profile, signOut } = useAuth()
+  const { user, profile, signOut, isPlatformAdmin } = useAuth()
   const { open, setOpen, ref } = useDismiss<HTMLDivElement>()
   const navigate = useNavigate()
   const name = profile?.full_name || user?.email || ''
@@ -36,6 +36,15 @@ export function UserMenu() {
           >
             <UserRound className="size-4" /> Meu perfil
           </button>
+          {isPlatformAdmin && (
+            <button
+              type="button"
+              onClick={() => { setOpen(false); navigate('/admin') }}
+              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+            >
+              <ShieldCheck className="size-4" /> Painel RICH
+            </button>
+          )}
           <button
             type="button"
             onClick={() => { void signOut().then(() => navigate('/entrar')) }}
